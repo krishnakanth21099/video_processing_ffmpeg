@@ -37,7 +37,7 @@ dependencies:
   cupertino_icons: ^1.0.2
 
   # FFmpeg for video processing
-  ffmpeg_kit_flutter_minimal: ^6.0.8
+  ffmpeg_kit_min_gpl: ^6.0.3+2-LTS
   
   # File handling
   file_picker: ^6.1.1

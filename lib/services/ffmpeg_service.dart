@@ -1,7 +1,7 @@
 import 'dart:io';
-import 'package:ffmpeg_kit_flutter_minimal/ffmpeg_kit.dart';
-import 'package:ffmpeg_kit_flutter_minimal/ffmpeg_kit_config.dart';
-import 'package:ffmpeg_kit_flutter_minimal/return_code.dart';
+import 'package:ffmpeg_kit_min_gpl/ffmpeg_kit.dart';
+import 'package:ffmpeg_kit_min_gpl/ffmpeg_kit_config.dart';
+import 'package:ffmpeg_kit_min_gpl/return_code.dart';
 import 'package:path_provider/path_provider.dart';
 import '../models/video_info.dart';
 import '../models/processing_result.dart';
