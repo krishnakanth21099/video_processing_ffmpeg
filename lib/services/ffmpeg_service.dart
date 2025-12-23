@@ -47,28 +47,71 @@ class FFmpegService {
       final outputPath =
           '${tempDir.path}/compressed_${DateTime.now().millisecondsSinceEpoch}.mp4';
 
-      final settings = _getCompressionSettings(quality);
+      // final settings = _getCompressionSettings(quality);
 
-      final command = '-i "$inputPath" '
-          '-vf scale=${settings['scale']} '
-          '-b:v ${settings['bitrate']} '
-          '-c:v libx264 '
-          '-preset medium '
-          '-c:a aac '
-          '-b:a 128k '
-          '"$outputPath"';
+      // final command =
+      //     '-y '
+      //     '-i "$inputPath" '
+      //     '-vf "scale=${settings['scale']}:force_original_aspect_ratio=decrease,'
+      //     'scale=trunc(iw/2)*2:trunc(ih/2)*2" '
+      //     '-c:v libx264 '
+      //     '-preset medium '
+      //     '-crf 23 '
+      //     '-pix_fmt yuv420p '
+      //     '-movflags +faststart '
+      //     '-c:a aac '
+      //     '-b:a 128k '
+      //     '"$outputPath"';
+// '-vf "scale=1280:720:flags=lanczos,fps=30,'
+//             'scale=trunc(iw/2)*2:trunc(ih/2)*2" '
+      // final command =
+      //   '-y '
+      //   '-i "$inputPath" '
+      //   '-vf "scale=1280:720:flags=lanczos,fps=30" '
+      //   '-c:v libx264 '
+      //   '-preset veryslow '
+      //   '-crf 21 '
+      //   '-profile:v high '
+      //   '-level 4.1 '
+      //   '-pix_fmt yuv420p '
+      //   '-movflags +faststart '
+      //   '-map_metadata -1 '
+      //   '-c:a aac '
+      //   '-ac 2 '
+      //   '-b:a 96k '
+      //   '"$outputPath"';
 
-      onLog?.call('Compressing video with command: ffmpeg $command');
+      final command =
+        '-y '
+        '-i "$inputPath" '
+        '-vf "scale=\'if(gt(a,1),1280,if(eq(a,1),720,-2))\':'
+            '\'if(gt(a,1),-2,if(eq(a,1),720,1280))\':'
+            'flags=lanczos,'
+            'fps=30,'
+            'scale=trunc(iw/2)*2:trunc(ih/2)*2" '
+        '-c:v libx264 '
+        '-preset veryslow '
+        '-crf 21 '
+        '-profile:v high '
+        '-level 4.1 '
+        '-pix_fmt yuv420p '
+        '-movflags +faststart '
+        '-map_metadata -1 '
+        '-c:a aac '
+        '-ac 2 '
+        '-b:a 96k '
+        '"$outputPath"';
+
+      onLog?.call('Compressing video: ffmpeg $command');
 
       final session = await FFmpegKit.execute(command);
       final returnCode = await session.getReturnCode();
 
       if (ReturnCode.isSuccess(returnCode)) {
-        onLog?.call('Video compressed successfully: $outputPath');
         return outputPath;
       } else {
-        final output = await session.getOutput();
-        throw Exception('Failed to compress video: $output');
+        final logs = await session.getAllLogsAsString();
+        throw Exception('FFmpeg failed:\n$logs');
       }
     } catch (e) {
       throw Exception('Error compressing video: $e');

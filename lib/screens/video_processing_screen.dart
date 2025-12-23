@@ -82,14 +82,7 @@ class _VideoProcessingScreenState extends State<VideoProcessingScreen> {
         );
       }
     } else if (result.hasError) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error: ${result.errorMessage}'),
-            backgroundColor: Colors.red,
-          ),
-        );
-      }
+        debugPrint('❌ Video processing error: ${result.errorMessage}');
     }
   }
 
