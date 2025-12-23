@@ -70,10 +70,13 @@ class _VideoProcessingScreenState extends State<VideoProcessingScreen> {
     });
 
     if (result.isCompleted) {
+      // Automatically save all processed files to device
+      await _saveAllProcessedFiles();
+      
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Video processed successfully!'),
+            content: Text('Video processed successfully! All files saved to device.'),
             backgroundColor: Colors.green,
           ),
         );
@@ -90,10 +93,46 @@ class _VideoProcessingScreenState extends State<VideoProcessingScreen> {
     }
   }
 
-  Future<void> _downloadFile(String filePath, String fileName) async {
+  Future<void> _saveAllProcessedFiles() async {
+    try {
+      // Save trimmed video if available
+      if (_processingResult.hasTrimmedVideo) {
+        await _downloadFile(
+          _processingResult.trimmedVideoPath!,
+          'trimmed_video.mp4',
+          showSuccessMessage: false,
+        );
+      }
+
+      // Save compressed video if available
+      if (_processingResult.hasCompressedVideo) {
+        await _downloadFile(
+          _processingResult.compressedVideoPath!,
+          'compressed_video.mp4',
+          showSuccessMessage: false,
+        );
+      }
+
+      // Save HLS playlist and segments if available
+      if (_processingResult.hasHLSPlaylist) {
+        await _downloadHLS();
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error saving files: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _downloadFile(String filePath, String fileName, {bool showSuccessMessage = true}) async {
     try {
       final savedPath = await _fileService.saveToDownloads(filePath, fileName);
-      if (mounted && savedPath != null) {
+      if (mounted && savedPath != null && showSuccessMessage) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('File saved successfully!'),
